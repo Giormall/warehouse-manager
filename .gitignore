@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Runtime / secrets
+.session.enc
+.session.key
+*.lock
+.wms.lock
+
+# SSL keys (keep certs/ committed only if needed for dev)
+cert.pem
+key.pem
+*.key
+*.crt
+*.pem
+
+# Database (never commit live DB to git)
+warehouse.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Backups
+backups/
+
+# Generated outputs
+exports/
+logs/
+*.log
+
+# Encrypted files
+*.enc
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Build artifacts
+dist/
+build/
+*.spec
+
+# Generated on first run / user data
+certs/
+assets/uploads/
+assets/images/products/*
+!assets/images/products/.gitkeep
+exports/

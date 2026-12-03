@@ -1,0 +1,24 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#1976d2" rx="80"/>
+  
+  <!-- Letter N -->
+  <text 
+    x="256" 
+    y="350" 
+    font-family="Arial Black, sans-serif" 
+    font-size="320" 
+    font-weight="bold" 
+    fill="white" 
+    text-anchor="middle">N</text>
+  
+  <!-- Optional: Small text at bottom -->
+  <text 
+    x="256" 
+    y="450" 
+    font-family="Arial, sans-serif" 
+    font-size="48" 
+    fill="white" 
+    text-anchor="middle" 
+    opacity="0.9">WMS</text>
+</svg>

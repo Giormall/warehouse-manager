@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Warehouse Manager</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            text-align: center;
+            max-width: 400px;
+        }
+        .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+        p {
+            color: #aaa;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .status {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .status-item:last-child { border: none; }
+        .online { color: #4ade80; }
+        .offline { color: #f87171; }
+        button {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border: none;
+            color: #1a1a2e;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.05); }
+        button:active { transform: scale(0.95); }
+        .cached-data {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .cached-data h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .cached-item {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon"></div>
+        <h1>Είστε Offline</h1>
+        <p>Δεν υπάρχει σύνδεση στο διαδίκτυο. Μπορείτε να δείτε τα αποθηκευμένα δεδομένα.</p>
+        
+        <div class="status">
+            <div class="status-item">
+                <span>Κατάσταση Δικτύου</span>
+                <span id="networkStatus" class="offline">Offline</span>
+            </div>
+            <div class="status-item">
+                <span>Τελευταίος Συγχρονισμός</span>
+                <span id="lastSync">-</span>
+            </div>
+            <div class="status-item">
+                <span>Εκκρεμείς Ενέργειες</span>
+                <span id="pendingActions">0</span>
+            </div>
+        </div>
+        
+        <button onclick="tryReconnect()"> Δοκιμή Σύνδεσης</button>
+        
+        <div class="cached-data">
+            <h3>[PKG] Διαθέσιμα Offline Δεδομένα:</h3>
+            <div class="cached-item">[OK] Πελάτες</div>
+            <div class="cached-item">[OK] Προϊόντα</div>
+            <div class="cached-item">[OK] Serials</div>
+        </div>
+    </div>
+    
+    <script>
+        // Check network status
+        function updateNetworkStatus() {
+            const statusEl = document.getElementById('networkStatus');
+            if (navigator.onLine) {
+                statusEl.textContent = 'Online';
+                statusEl.className = 'online';
+                // Redirect to main app
+                setTimeout(() => {
+                    window.location.href = '/mobile/';
+                }, 1000);
+            } else {
+                statusEl.textContent = 'Offline';
+                statusEl.className = 'offline';
+            }
+        }
+        
+        // Try to reconnect
+        function tryReconnect() {
+            updateNetworkStatus();
+            if (navigator.onLine) {
+                window.location.href = '/mobile/';
+            } else {
+                alert('Ακόμα offline. Ελέγξτε τη σύνδεσή σας.');
+            }
+        }
+        
+        // Get last sync time
+        function getLastSync() {
+            const lastSync = localStorage.getItem('lastSync');
+            if (lastSync) {
+                const date = new Date(parseInt(lastSync));
+                document.getElementById('lastSync').textContent = date.toLocaleString('el-GR');
+            }
+        }
+        
+        // Get pending actions count
+        async function getPendingActions() {
+            try {
+                const db = await openDB();
+                const tx = db.transaction('data', 'readonly');
+                const request = tx.objectStore('data').get('offlineQueue');
+                request.onsuccess = () => {
+                    const queue = request.result || [];
+                    document.getElementById('pendingActions').textContent = queue.length;
+                };
+            } catch (e) {
+                console.log('No IndexedDB');
+            }
+        }
+        
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('WMS_Offline', 1);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+            });
+        }
+        
+        // Listen for online/offline events
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        
+        // Initialize
+        updateNetworkStatus();
+        getLastSync();
+        getPendingActions();
+    </script>
+</body>
+</html>

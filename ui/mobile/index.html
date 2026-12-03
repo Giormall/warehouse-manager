@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#070d18">
+    <meta name="description" content="Warehouse Management System">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Warehouse Manager</title>
+    <link rel="icon" type="image/png" href="/assets/icon.png">
+    <link rel="apple-touch-icon" href="/assets/logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- Loading -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ── Top Bar ─────────────────────────────────────────────────────── -->
+    <header class="app-topbar" id="appTopbar">
+        <div class="topbar-brand">
+            <img src="/assets/icon.png" alt="Logo" class="topbar-logo">
+            <span class="topbar-title">Warehouse Manager</span>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-status">
+                <div class="status-dot status-offline" id="statusDot"></div>
+                <span id="statusLabel">Offline</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================
+         LOGIN
+         ================================================================ -->
+    <section class="screen" id="loginScreen">
+        <div class="login-wrapper">
+
+            <div class="login-logo-area">
+                <img src="/assets/logo.png" alt="Logo" class="login-logo">
+                <h1 class="login-title">Warehouse Manager</h1>
+                <p class="login-subtitle">Management System</p>
+            </div>
+
+            <div class="login-card">
+                <div class="login-field">
+                    <label class="login-label" for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" class="login-input"
+                           placeholder="Εισάγετε username"
+                           onkeypress="Login.handleKeyPress(event)"
+                           autocomplete="username">
+                </div>
+
+                <div class="login-field">
+                    <label class="login-label" for="loginPassword">Κωδικός</label>
+                    <div class="login-password-wrap">
+                        <input type="password" id="loginPassword" class="login-input"
+                               placeholder="Εισάγετε κωδικό"
+                               onkeypress="Login.handleKeyPress(event)"
+                               autocomplete="current-password">
+                        <button type="button" id="togglePassword" class="login-toggle-pw"
+                                onclick="Login.togglePassword()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginError" class="login-error hidden"></div>
+
+                <button id="loginSubmit" class="login-submit" onclick="Login.handleLogin()">
+                    Σύνδεση
+                </button>
+            </div>
+
+            <p class="login-footer">Warehouse Manager</p>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         DASHBOARD
+         ================================================================ -->
+    <section class="screen active" id="dashboardScreen">
+
+        <!-- Greeting -->
+        <div class="dashboard-greeting">
+            <p class="greeting-sub">Καλώς ήρθατε 👋</p>
+            <h2 class="greeting-name" id="dashGreetingName">Warehouse Manager</h2>
+        </div>
+
+        <!-- Global search -->
+        <div class="global-search-bar" onclick="globalSearch.open()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+            <span class="global-search-placeholder">Αναζήτηση παντού…</span>
+            <kbd class="global-search-shortcut">Ctrl+K</kbd>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card card-indigo" onclick="Dashboard.showPendingSync()">
+                <div class="card-top">
+                    <div></div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0020 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 004 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                    </div>
+                </div>
+                <div class="card-value" id="dashPendingSync">0</div>
+                <div class="card-label">Συγχρονισμός</div>
+            </div>
+
+            <div class="dashboard-card card-purple" onclick="Navigation.showScreen('customers')">
+                <div class="card-top">
+                    <div></div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    </div>
+                </div>
+                <div class="card-value" id="dashCustomers">0</div>
+                <div class="card-label">Πελάτες</div>
+            </div>
+
+            <div class="dashboard-card card-blue" onclick="Dashboard.showActiveQuotations()">
+                <div class="card-top">
+                    <div></div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    </div>
+                </div>
+                <div class="card-value" id="dashActiveQuotations">0</div>
+                <div class="card-label">Προσφορές</div>
+            </div>
+
+            <div class="dashboard-card card-amber" onclick="Navigation.showScreen('messages')">
+                <div class="card-top">
+                    <div></div>
+                    <div class="card-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                    </div>
+                </div>
+                <div class="card-value" id="dashUnreadMessages">0</div>
+                <div class="card-label">Μηνύματα</div>
+            </div>
+
+            <div class="dashboard-card card-scanner" onclick="Navigation.showScreen('scanner')"
+                 style="grid-column: span 2;">
+                <div class="card-top">
+                    <div>
+                        <div class="card-value" style="font-size:28px; letter-spacing:-1px;">Quick Scan</div>
+                        <div class="card-label" style="margin-top:4px; color:rgba(255,255,255,0.7);">QR · Barcode · OCR</div>
+                    </div>
+                    <div class="card-icon" style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,0.15);">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6 8h1.5v1.5H13V13zm1.5 1.5H16V16h-1.5v-1.5zm1.5 0h1.5V16H16v-1.5zm-3 3H13v1.5h1.5V16zm1.5 0h1.5v1.5H15V16zm1.5 0h1.5v1.5H16.5V16zm1.5 0H19v1.5h-1.5V16zm0-3H19v1.5h-1.5v-1.5z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Quick actions -->
+        <p class="dashboard-section-label">Γρήγορες Ενέργειες</p>
+        <div class="dashboard-quick-actions">
+            <button class="quick-action-btn" onclick="exportManager.showModal('customers')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                Εξαγωγή
+            </button>
+            <button class="quick-action-btn" onclick="backupUI.showModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                </svg>
+                Backup
+            </button>
+        </div>
+
+        <div id="dashboardChartsContainer" class="hidden"></div>
+    </section>
+
+    <!-- ================================================================
+         CUSTOMERS
+         ================================================================ -->
+    <section class="screen" id="customersScreen">
+        <div class="search-container">
+            <input type="text" id="customerSearch" class="search-input-large"
+                   placeholder="Αναζήτηση πελάτη ή 4ψήφιο…">
+        </div>
+        <div class="table-container-clean">
+            <table class="data-table-clean">
+                <thead>
+                    <tr><th>Κωδικός</th><th>Πελάτης</th></tr>
+                </thead>
+                <tbody id="customersList">
+                    <tr><td colspan="2" class="loading-message">Φόρτωση…</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="fab" onclick="CustomerForm.show()" title="Νέος Πελάτης">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+        </button>
+    </section>
+
+    <!-- ================================================================
+         PRODUCTS
+         ================================================================ -->
+    <section class="screen" id="productsScreen">
+        <div class="action-bar">
+            <button class="btn btn-warning flex-1" onclick="ProductForm.show()">
+                + Νέο Προϊόν
+            </button>
+            <button class="btn btn-success flex-1" onclick="SerialForm.show()">
+                + Νέος Σειριακός
+            </button>
+        </div>
+        <div class="search-container">
+            <input type="text" id="productSearch" class="search-input-large"
+                   placeholder="Αναζήτηση προϊόντος…">
+        </div>
+        <div id="productsList" class="products-list">
+            <div class="loading-message">Φόρτωση…</div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         QUOTATIONS
+         ================================================================ -->
+    <section class="screen" id="quotationsScreen">
+        <div class="action-bar">
+            <button id="newQuotationBtn" class="btn btn-success flex-1">
+                + Νέα Προσφορά
+            </button>
+            <button id="refreshQuotationsBtn" class="btn btn-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="filter-pills">
+            <button id="filterAll"       class="filter-pill active">Όλες</button>
+            <button id="filterActive"    class="filter-pill">Ενεργές</button>
+            <button id="filterCompleted" class="filter-pill">Ολοκληρωμένες</button>
+        </div>
+        <div class="date-range">
+            <div class="date-field">
+                <label>Από</label>
+                <input type="date" id="dateFrom">
+            </div>
+            <div class="date-field">
+                <label>Έως</label>
+                <input type="date" id="dateTo">
+            </div>
+        </div>
+        <div class="search-container">
+            <input type="text" id="quotationSearch" class="search-input-large"
+                   placeholder="Αναζήτηση προσφοράς…">
+        </div>
+        <div class="table-container-clean">
+            <table class="data-table-clean quotations-table">
+                <thead>
+                    <tr>
+                        <th>Αριθμός</th>
+                        <th>Πελάτης</th>
+                        <th>Ημερομηνία</th>
+                        <th>Ποσό</th>
+                    </tr>
+                </thead>
+                <tbody id="quotationsList">
+                    <tr><td colspan="4" class="loading-message">Φόρτωση…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         SETTINGS
+         ================================================================ -->
+    <section class="screen" id="settingsScreen">
+        <div class="settings-container">
+
+            <div class="settings-section">
+                <div class="settings-section-title">Προφίλ</div>
+                <div class="settings-item">
+                    <span>Όνομα</span>
+                    <span class="settings-value" id="settingsUserName">-</span>
+                </div>
+                <div class="settings-item">
+                    <span>Username</span>
+                    <span class="settings-value" id="settingsUsername">-</span>
+                </div>
+                <div class="settings-item">
+                    <span>Ρόλος</span>
+                    <span class="settings-value" id="settingsUserRole">-</span>
+                </div>
+                <button class="settings-button" onclick="Settings.showEditProfile()">
+                    ✏️&nbsp; Επεξεργασία Προφίλ
+                </button>
+            </div>
+
+            <div class="settings-section" id="settingsUserManagement" style="display:none;">
+                <div class="settings-section-title">Διαχείριση Χρηστών</div>
+                <button class="settings-button" onclick="Users.showManagementModal()"
+                        style="color:#8b5cf6;">
+                    👥&nbsp; Διαχείριση Χρηστών
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Εμφάνιση</div>
+                <div class="settings-item">
+                    <span>Θέμα</span>
+                    <select id="themeSelect" onchange="themeManager.applyTheme(this.value)"
+                            class="form-input" style="height:36px;width:auto;font-size:13px;min-width:110px;">
+                        <option value="dark">🌑 Dark</option>
+                        <option value="light">☀️ Light</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Αποθηκευμένα Δεδομένα</div>
+                <div class="settings-item">
+                    <span>Πελάτες</span>
+                    <span class="settings-value" id="settingsCustomers">0</span>
+                </div>
+                <div class="settings-item">
+                    <span>Προϊόντα</span>
+                    <span class="settings-value" id="settingsProducts">0</span>
+                </div>
+                <div class="settings-item">
+                    <span>Σειριακοί</span>
+                    <span class="settings-value" id="settingsSerials">0</span>
+                </div>
+                <div class="settings-item">
+                    <span>Προσφορές</span>
+                    <span class="settings-value" id="settingsQuotations">0</span>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Συγχρονισμός</div>
+                <div class="settings-item">
+                    <span>Τελευταίος</span>
+                    <span class="settings-value" id="settingsLastSync">Ποτέ</span>
+                </div>
+                <div class="settings-item">
+                    <span>Εκκρεμείς</span>
+                    <span class="settings-value" id="settingsPending">0</span>
+                </div>
+                <button class="settings-button" onclick="Settings.syncNow()">
+                    🔄&nbsp; Συγχρονισμός Τώρα
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Debug</div>
+                <div class="settings-item">
+                    <span>API Status</span>
+                    <span class="settings-value" id="settingsAPIStatus">Checking…</span>
+                </div>
+                <button class="settings-button" onclick="Settings.clearCache()">
+                    🗑️&nbsp; Καθαρισμός Cache
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <button class="logout-button" onclick="Settings.logout()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                    </svg>
+                    Αποσύνδεση
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================================================================
+         MESSAGES  &  SCANNER  (JS-rendered)
+         ================================================================ -->
+    <section class="screen" id="messagesScreen"
+             style="display:flex;flex-direction:column;"></section>
+
+    <section class="screen" id="scannerScreen"
+             style="display:flex;flex-direction:column;overflow:hidden;padding:0;"></section>
+
+    <!-- ================================================================
+         BOTTOM NAV
+         ================================================================ -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-screen="dashboard"
+                onclick="Navigation.showScreen('dashboard')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+            </svg>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" data-screen="customers"
+                onclick="Navigation.showScreen('customers')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+            <span>Πελάτες</span>
+        </button>
+        <button class="nav-item" data-screen="products"
+                onclick="Navigation.showScreen('products')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/>
+            </svg>
+            <span>Προϊόντα</span>
+        </button>
+        <button class="nav-item" data-screen="quotations"
+                onclick="Navigation.showScreen('quotations')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            <span>Προσφορές</span>
+        </button>
+        <button class="nav-item" data-screen="messages"
+                onclick="Navigation.showScreen('messages')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            </svg>
+            <span>Chat</span>
+        </button>
+        <button class="nav-item" data-screen="settings"
+                onclick="Navigation.showScreen('settings')">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+            <span>More</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- ── JavaScript ─────────────────────────────────────────────────────── -->
+<script src="js/config.js?v=7"></script>
+<script src="js/utils.js?v=7"></script>
+<script>
+    function showToast(msg, type) { Utils.showToast(msg, type); }
+    function showLoading()        { Utils.showLoading(); }
+    function hideLoading()        { Utils.hideLoading(); }
+</script>
+<script src="js/database.js?v=5"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/auth.js?v=5"></script>
+<script src="js/sync_manager.js?v=5"></script>
+<script src="js/offline.js?v=1"></script>
+<script src="js/screens/login.js?v=4"></script>
+<script src="js/screens/dashboard.js?v=7"></script>
+<script src="js/screens/customers.js?v=4"></script>
+<script src="js/screens/products.js?v=4"></script>
+<script src="js/screens/quotations.js?v=4"></script>
+<script src="js/screens/messages.js?v=2"></script>
+<script src="js/screens/scanner.js?v=8"></script>
+<script src="js/screens/quick_scan.js?v=1"></script>
+<script src="js/screens/settings.js?v=4"></script>
+<script src="js/screens/users.js?v=4"></script>
+<script src="js/modals/customer_history.js?v=4"></script>
+<script src="js/modals/serial_form.js?v=4"></script>
+<script src="js/modals/customer_picker_modal.js?v=4"></script>
+<script src="js/modals/quotation_modal.js?v=4"></script>
+<script src="js/modals/customer_form.js?v=4"></script>
+<script src="js/modals/product_form.js?v=4"></script>
+<script src="js/components/photo_gallery.js?v=1"></script>
+<script src="js/components/global_search.js?v=1"></script>
+<script src="js/components/bulk_operations.js?v=1"></script>
+<script src="js/components/theme_manager.js?v=1"></script>
+<script src="js/components/dashboard_charts.js?v=1"></script>
+<script src="js/components/export_manager.js?v=1"></script>
+<script src="js/components/drag_drop.js?v=1"></script>
+<script src="js/components/backup_manager.js?v=1"></script>
+<script src="js/main.js?v=7"></script>
+
+<script>
+    window.themeManager = new ThemeManager();
+    themeManager.init();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        /* Update greeting name from auth session */
+        const _refreshGreeting = () => {
+            const user = Auth && Auth.getCurrentUser && Auth.getCurrentUser();
+            if (user) {
+                const el = document.getElementById('dashGreetingName');
+                if (el) el.textContent = user.full_name || user.username || 'Warehouse Manager';
+            }
+        };
+        setTimeout(_refreshGreeting, 600);
+
+        setTimeout(() => {
+            if (window.API) {
+                window.globalSearch    = new GlobalSearch(API);   globalSearch.init();
+                window.bulkOps         = new BulkOperations(API);
+                window.exportManager   = new ExportManager(API);
+                window.backupUI        = new BackupManagerUI(API);
+                window.dashboardCharts = new DashboardCharts(API);
+                console.log('[OK] Components initialized');
+            }
+        }, 1000);
+    });
+
+    /* Online / offline indicator */
+    function _updateStatus(online) {
+        const dot   = document.getElementById('statusDot');
+        const label = document.getElementById('statusLabel');
+        if (!dot) return;
+        dot.className     = 'status-dot ' + (online ? 'status-online' : 'status-offline');
+        label.textContent = online ? 'Online' : 'Offline';
+    }
+    window.addEventListener('online',  () => { _updateStatus(true);  document.body.classList.remove('offline-mode'); if (window.offlineManager) offlineManager.processQueue(); showToast('Επανασυνδεθήκατε!', 'success'); });
+    window.addEventListener('offline', () => { _updateStatus(false); document.body.classList.add('offline-mode');    showToast('Offline — δεδομένα αποθηκεύονται τοπικά.', 'warning'); });
+    _updateStatus(navigator.onLine);
+
+    /* Hide top bar on login screen */
+    document.addEventListener('DOMContentLoaded', () => {
+        const topbar = document.getElementById('appTopbar');
+        const login  = document.getElementById('loginScreen');
+        if (!topbar || !login) return;
+        new MutationObserver(() => {
+            topbar.style.display = login.classList.contains('active') ? 'none' : '';
+        }).observe(login, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+</script>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js')
+            .then(() => {
+                window.offlineManager = new OfflineManager();
+                window.offlineManager.init();
+            })
+            .catch(e => console.warn('[SW]', e));
+    }
+</script>
+</body>
+</html>
